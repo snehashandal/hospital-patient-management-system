@@ -1,0 +1,158 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX_DEPARTMENTS 3
+
+struct Patient {
+    int id;
+    char name[50];
+    int age;
+    struct Patient* next;
+};
+
+char departmentNames[MAX_DEPARTMENTS][30] = {
+    "General",
+    "Emergency",
+    "Pediatrics"
+};
+
+struct Patient* departments[MAX_DEPARTMENTS] = {NULL};
+
+
+void copyString(char dest[], char src[]) {
+    int i = 0;
+    while (src[i] != '\0') {
+        dest[i] = src[i];
+        i++;
+    }
+    dest[i] = '\0';
+}
+
+
+void addPatient(int dept, int id, char name[], int age) {
+    struct Patient* newPatient = (struct Patient*)malloc(sizeof(struct Patient));
+    newPatient->id = id;
+    copyString(newPatient->name, name);
+    newPatient->age = age;
+    newPatient->next = NULL;
+
+    if (departments[dept] == NULL) {
+        departments[dept] = newPatient;
+    } else {
+        struct Patient* temp = departments[dept];
+        while (temp->next != NULL)
+            temp = temp->next;
+        temp->next = newPatient;
+    }
+
+    printf("Patient %s (ID %d) added to %s department\n",
+           newPatient->name, id, departmentNames[dept]);
+}
+
+
+void servePatient(int dept) {
+    if (departments[dept] == NULL) {
+        printf("No patients in %s department\n", departmentNames[dept]);
+        return;
+    }
+
+    struct Patient* temp = departments[dept];
+    printf("Patient %s (ID %d) served from %s department\n",
+           temp->name, temp->id, departmentNames[dept]);
+
+    departments[dept] = temp->next;
+    free(temp);
+}
+
+
+void displayDepartment(int dept) {
+    if (departments[dept] == NULL) {
+        printf("No patients in %s department\n", departmentNames[dept]);
+        return;
+    }
+
+    struct Patient* temp = departments[dept];
+    printf("Patients in %s department:\n", departmentNames[dept]);
+
+    while (temp != NULL) {
+        printf("ID: %d, Name: %s, Age: %d\n",
+               temp->id, temp->name, temp->age);
+        temp = temp->next;
+    }
+}
+
+int main() {
+    int choice, dept, id, age;
+    char name[50];
+
+    while (1) {
+        printf("\nHospital Patient Management\n");
+        printf("Departments:\n");
+        for (int i = 0; i < MAX_DEPARTMENTS; i++) {
+            printf("%d. %s\n", i, departmentNames[i]);
+        }
+
+        printf("\n1. Add Patient\n2. Serve Patient\n3. Display Department\n4. Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                printf("Enter department (0-%d): ", MAX_DEPARTMENTS - 1);
+                scanf("%d", &dept);
+
+                if (dept < 0 || dept >= MAX_DEPARTMENTS) {
+                    printf("Invalid department!\n");
+                    break;
+                }
+
+                printf("Enter patient ID: ");
+                scanf("%d", &id);
+
+                printf("Enter patient name: ");
+                scanf(" %[^\n]s", name);
+
+                printf("Enter patient age: ");
+                scanf("%d", &age);
+
+                addPatient(dept, id, name, age);
+                break;
+
+            case 2:
+                printf("Enter department (0-%d): ", MAX_DEPARTMENTS - 1);
+                scanf("%d", &dept);
+
+                if (dept < 0 || dept >= MAX_DEPARTMENTS) {
+                    printf("Invalid department!\n");
+                    break;
+                }
+
+                servePatient(dept);
+                break;
+
+            case 3:
+                printf("Enter department (0-%d): ", MAX_DEPARTMENTS - 1);
+                scanf("%d", &dept);
+
+                if (dept < 0 || dept >= MAX_DEPARTMENTS) {
+                    printf("Invalid department!\n");
+                    break;
+                }
+
+                displayDepartment(dept);
+                break;
+
+            case 4:
+                printf("Exiting...\n");
+                
+
+            default:
+                printf("Invalid choice\n");
+        }
+    }
+Return 0;
+}
+
+
+
+
